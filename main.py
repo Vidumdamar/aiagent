@@ -13,15 +13,19 @@ def generate_content(client: OpenAI, messages:list[dict]) -> ChatCompletion:
         raise RuntimeError("Problem with API")
     return response
 
-def response_printer(response: ChatCompletion) -> None:
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
-    print("Response:")
+def response_printer(args, response: ChatCompletion) -> None:
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
+        print("Response:")
+        print(response.choices[0].message.content)
     print(response.choices[0].message.content)
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
 
     load_dotenv()
@@ -40,7 +44,7 @@ def main():
 
     response = generate_content(client, messages)
 
-    response_printer(response)
+    response_printer(args, response)
 
 if __name__ == "__main__":
     main()
