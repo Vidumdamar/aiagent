@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat import ChatCompletion
 import argparse
+from prompts import system_prompt
 
 def generate_content(client: OpenAI, messages:list[dict]) -> ChatCompletion:
     response: ChatCompletion = client.chat.completions.create(
@@ -39,6 +40,7 @@ def main():
     )
 
     messages = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt}
     ]
 
