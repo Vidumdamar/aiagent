@@ -4,24 +4,32 @@ from openai import OpenAI
 from openai.types.chat import ChatCompletion
 import argparse
 from prompts import system_prompt
+from call_function import available_functions
+import json
 
 def generate_content(client: OpenAI, messages:list[dict]) -> ChatCompletion:
     response: ChatCompletion = client.chat.completions.create(
         model="openrouter/free",
-        messages=messages
+        messages=messages,
+        tools=available_functions,
     )
     if not response.usage:
         raise RuntimeError("Problem with API")
     return response
 
 def response_printer(args, response: ChatCompletion) -> None:
+    message = response.choices[0].message
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage.prompt_tokens}")
         print(f"Response tokens: {response.usage.completion_tokens}")
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+    else:
         print("Response:")
-        print(response.choices[0].message.content)
-    print(response.choices[0].message.content)
+        print(message.content)
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
